@@ -10,33 +10,41 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from flask import Flask, jsonify, request
-from engine import DiagnosticEngine, PatientProfile, SearchStrategy
-from clinical_support import ClinicalDecisionSupport, RiskAssessment
 
 app = Flask(__name__)
 
-# Initialize systems
+# Initialize systems - with better error handling
+engine = None
+cdss = None
+
 try:
+    from engine import DiagnosticEngine, PatientProfile, SearchStrategy
+    from clinical_support import ClinicalDecisionSupport, RiskAssessment
+    
     engine = DiagnosticEngine()
     cdss = ClinicalDecisionSupport()
+    print("✓ Engine initialized successfully")
 except Exception as e:
-    print(f"Warning: Could not initialize engine: {e}")
-    engine = None
-    cdss = None
+    print(f"⚠ Warning: Could not initialize engine: {e}")
+    import traceback
+    traceback.print_exc()
 
 
 @app.route('/', methods=['GET'])
 def home():
     """Home page with API documentation."""
+    engine_status = "initialized" if engine else "not initialized"
     return jsonify({
         "status": "Medical AI System API Active",
         "version": "1.0.0",
+        "engine_status": engine_status,
         "endpoints": {
             "GET /": "API documentation",
+            "GET /api/status": "System health check",
+            "GET /api/health": "Container health check",
             "POST /api/patient/register": "Register a new patient",
             "POST /api/diagnose": "Get diagnosis for a patient",
             "POST /api/treatment": "Get treatment recommendations",
-            "GET /api/status": "System health check",
         },
         "description": "Classical Medical AI System with 10+ AI algorithms"
     })
