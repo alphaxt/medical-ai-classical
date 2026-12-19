@@ -1,1 +1,1 @@
-web: gunicorn -w 2 -b 0.0.0.0:$PORT wsgi:app --timeout 30 --access-logfile -
+web: gunicorn wsgi:app
