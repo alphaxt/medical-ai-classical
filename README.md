@@ -2,9 +2,9 @@
 
 A modular, from-scratch implementation of classical artificial intelligence algorithms for medical diagnosis and clinical decision support.
 
-**Live project page:** [https://alphaxt.github.io/medical-ai-classical/](https://alphaxt.github.io/medical-ai-classical/)
+**Project information page:** [https://alphaxt.github.io/medical-ai-classical/](https://alphaxt.github.io/medical-ai-classical/)
 
-GitHub Pages hosts the static project page only. It does not run the Python or Flask API.
+GitHub Pages only hosts static files; it cannot run this Python application. Deploy the Flask app to Railway (or another Python host) to get an interactive application URL.
 
 ## 🎯 Algorithms Implemented
 
@@ -78,6 +78,21 @@ python tests/run_all_tests.py
 # Or use pytest
 pytest tests/ -v
 ```
+
+### Run the web application
+
+```bash
+python app.py
+```
+
+Open `http://localhost:5000` in your browser. The demo supports sample-profile registration, clinical metric calculations, diagnostic search, and example clinical guidance. Do not enter real patient information.
+
+### Deploy the web application on Railway
+
+1. Create a Railway project and deploy this GitHub repository.
+2. Railway uses `railway.toml` to install dependencies and start the Flask app with Gunicorn.
+3. In the Railway service's **Settings → Networking**, generate a public domain.
+4. Open that Railway domain for the interactive application. The `github.io` URL remains a static project-information page.
 
 ### View Documentation
 

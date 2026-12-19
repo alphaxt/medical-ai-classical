@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b615e">
+    <title>Classical Medical AI</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17333b;
+            --muted: #587078;
+            --line: #d7e4e3;
+            --paper: #ffffff;
+            --canvas: #f1f7f6;
+            --teal: #0b615e;
+            --teal-dark: #084b49;
+            --mint: #e4f4ef;
+            --amber: #fff4d9;
+            --danger: #a42d36;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 90% 0, #dcefeb 0, transparent 34rem),
+                var(--canvas);
+        }
+        header {
+            padding: 18px max(24px, calc((100% - 1120px) / 2));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255,255,255,.82);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+        .brand-mark {
+            width: 40px; height: 40px; border-radius: 13px;
+            display: grid; place-items: center;
+            color: #fff; background: var(--teal); font-size: 24px;
+        }
+        .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 550; margin-top: 2px; }
+        .api-state { color: var(--muted); font-size: 13px; white-space: nowrap; }
+        .api-state::before {
+            content: ""; display: inline-block; width: 8px; height: 8px;
+            margin-right: 8px; border-radius: 50%; background: #e0a83b;
+        }
+        .api-state.online::before { background: #32a477; }
+        main { width: min(1120px, calc(100% - 40px)); margin: 38px auto 64px; }
+        .hero { max-width: 720px; margin-bottom: 28px; }
+        .eyebrow {
+            color: var(--teal); font-weight: 750; font-size: 12px;
+            text-transform: uppercase; letter-spacing: .12em;
+        }
+        h1 { margin: 10px 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.04em; }
+        .hero p { margin: 0; max-width: 650px; color: var(--muted); line-height: 1.65; }
+        .notice {
+            margin: 22px 0 26px; padding: 14px 16px; border: 1px solid #f0dda9;
+            border-radius: 12px; color: #624e1d; background: var(--amber); font-size: 13px; line-height: 1.55;
+        }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .7fr); gap: 20px; align-items: start; }
+        .panel {
+            border: 1px solid var(--line); border-radius: 16px;
+            padding: clamp(18px, 3vw, 26px); background: var(--paper);
+            box-shadow: 0 12px 32px rgba(30, 71, 72, .055);
+        }
+        .panel + .panel { margin-top: 20px; }
+        .panel h2 { margin: 0 0 5px; font-size: 19px; letter-spacing: -.02em; }
+        .panel-intro { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        label { display: block; margin-bottom: 6px; color: #36545b; font-size: 12px; font-weight: 700; }
+        .field { min-width: 0; }
+        .span-2 { grid-column: span 2; }
+        input, select, textarea {
+            width: 100%; padding: 10px 11px; border: 1px solid #cbdcda; border-radius: 8px;
+            color: var(--ink); background: #fff; font: inherit; font-size: 14px;
+        }
+        textarea { min-height: 72px; resize: vertical; }
+        input:focus, select:focus, textarea:focus { outline: 3px solid #cce8df; border-color: var(--teal); }
+        .hint { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+        button {
+            min-height: 42px; padding: 10px 15px; border: 0; border-radius: 9px;
+            color: #fff; background: var(--teal); font: inherit; font-size: 13px;
+            font-weight: 750; cursor: pointer;
+        }
+        button:hover { background: var(--teal-dark); }
+        button:disabled { opacity: .48; cursor: not-allowed; }
+        .secondary { color: var(--teal-dark); border: 1px solid #b9d7d0; background: #f4fbf8; }
+        .secondary:hover { background: var(--mint); }
+        .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+        .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+        .metric { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fbfa; }
+        .metric strong { display: block; font-size: 18px; }
+        .metric span { color: var(--muted); font-size: 11px; }
+        .result { margin-top: 15px; padding: 15px; border-radius: 10px; background: var(--mint); line-height: 1.55; }
+        .result h3 { margin: 0 0 7px; font-size: 16px; }
+        .result p { margin: 5px 0; font-size: 13px; }
+        .result ul { margin: 7px 0 0; padding-left: 19px; font-size: 13px; }
+        .placeholder { color: var(--muted); font-size: 13px; line-height: 1.55; }
+        .message { margin-top: 12px; font-size: 13px; line-height: 1.5; }
+        .message.error { color: var(--danger); }
+        .message.success { color: var(--teal-dark); }
+        footer { margin-top: 22px; color: var(--muted); font-size: 11px; text-align: center; line-height: 1.6; }
+        @media (max-width: 760px) {
+            header { padding: 14px 20px; }
+            main { margin-top: 28px; }
+            .layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 460px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .span-2 { grid-column: auto; }
+            .api-state { font-size: 0; }
+            .api-state::before { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">+</div>
+            <div>Classical Medical AI<small>Clinical decision-support demo</small></div>
+        </div>
+        <div id="api-state" class="api-state" role="status">Connecting to application</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="eyebrow">Explainable AI · Educational prototype</div>
+            <h1>Clinical reasoning, made explorable.</h1>
+            <p>Enter a sample patient profile, inspect calculated metrics, and run a classical search strategy against the project’s demonstration diagnostic graph.</p>
+        </section>
+
+        <div class="notice">
+            <strong>Prototype only:</strong> Do not enter real patient information or use results to make medical decisions. This educational demo is not a medical device and does not provide medical advice, diagnosis, or treatment.
+        </div>
+
+        <div class="layout">
+            <div>
+                <section class="panel">
+                    <h2>Patient profile</h2>
+                    <p class="panel-intro">All fields are required by the demo engine. Use fictional/sample information only.</p>
+                    <form id="patient-form">
+                        <div class="form-grid">
+                            <div class="field span-2">
+                                <label for="name">Name or sample label</label>
+                                <input id="name" name="name" required maxlength="80" placeholder="Sample patient">
+                            </div>
+                            <div class="field">
+                                <label for="age">Age</label>
+                                <input id="age" name="age" type="number" min="1" max="120" required value="45">
+                            </div>
+                            <div class="field">
+                                <label for="gender">Gender</label>
+                                <select id="gender" name="gender" required>
+                                    <option value="unspecified">Prefer not to specify</option>
+                                    <option value="female">Female</option>
+                                    <option value="male">Male</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="weight">Weight (kg)</label>
+                                <input id="weight" name="weight_kg" type="number" min="1" max="500" step="0.1" required value="70">
+                            </div>
+                            <div class="field">
+                                <label for="height">Height (m)</label>
+                                <input id="height" name="height_m" type="number" min="0.5" max="2.8" step="0.01" required value="1.7">
+                            </div>
+                            <div class="field">
+                                <label for="systolic">Systolic BP (mmHg)</label>
+                                <input id="systolic" name="systolic_bp" type="number" min="50" max="300" required value="120">
+                            </div>
+                            <div class="field">
+                                <label for="diastolic">Diastolic BP (mmHg)</label>
+                                <input id="diastolic" name="diastolic_bp" type="number" min="30" max="200" required value="80">
+                            </div>
+                            <div class="field">
+                                <label for="temperature">Temperature (°C)</label>
+                                <input id="temperature" name="temp_c" type="number" min="30" max="45" step="0.1" required value="37">
+                            </div>
+                            <div class="field">
+                                <label for="cholesterol">Cholesterol (mg/dL)</label>
+                                <input id="cholesterol" name="cholesterol" type="number" min="50" max="1000" required value="190">
+                            </div>
+                            <div class="field span-2">
+                                <label for="symptoms">Symptoms</label>
+                                <input id="symptoms" name="symptoms" required placeholder="fever, cough, fatigue">
+                                <p class="hint">Comma-separated. Example: fever, cough, fatigue</p>
+                            </div>
+                            <div class="field">
+                                <label for="history">Medical history</label>
+                                <input id="history" name="medical_history" placeholder="none">
+                            </div>
+                            <div class="field">
+                                <label for="allergies">Allergies</label>
+                                <input id="allergies" name="allergies" placeholder="none">
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button id="register-button" type="submit">Register sample profile</button>
+                        </div>
+                        <div id="patient-message" class="message" aria-live="polite"></div>
+                        <div id="metrics" class="metrics" aria-live="polite"></div>
+                    </form>
+                </section>
+            </div>
+
+            <div>
+                <section class="panel">
+                    <h2>Diagnostic search</h2>
+                    <p class="panel-intro">Run one of the implemented search algorithms on the matching demo symptom pathway.</p>
+                    <div class="field">
+                        <label for="pattern">Demo symptom pattern</label>
+                        <select id="pattern">
+                            <option value="fever_cough_fatigue">Fever, cough, and fatigue</option>
+                            <option value="chest_pain">Chest pain</option>
+                            <option value="shortness_breath">Shortness of breath</option>
+                        </select>
+                    </div>
+                    <div class="field" style="margin-top:12px">
+                        <label for="strategy">Search algorithm</label>
+                        <select id="strategy">
+                            <option value="astar">A* search</option>
+                            <option value="bfs">Breadth-first search</option>
+                            <option value="ucs">Uniform-cost search</option>
+                            <option value="ids">Iterative deepening</option>
+                            <option value="greedy">Greedy search</option>
+                        </select>
+                    </div>
+                    <div class="actions">
+                        <button id="diagnose-button" type="button" disabled>Run diagnostic search</button>
+                    </div>
+                    <div id="diagnosis-result" class="placeholder" aria-live="polite">Register a sample profile to enable diagnostic search.</div>
+                </section>
+
+                <section class="panel">
+                    <h2>Clinical guidance demo</h2>
+                    <p class="panel-intro">View the project’s example guideline data. These are not clinical recommendations.</p>
+                    <div class="field">
+                        <label for="condition">Example condition</label>
+                        <select id="condition">
+                            <option value="confirmed_pneumonia">Pneumonia</option>
+                            <option value="confirmed_flu">Influenza</option>
+                            <option value="confirmed_covid">COVID-19</option>
+                            <option value="confirmed_strep">Strep throat</option>
+                        </select>
+                    </div>
+                    <div class="actions">
+                        <button id="guidance-button" class="secondary" type="button" disabled>Show example guidance</button>
+                    </div>
+                    <div id="guidance-result" class="placeholder" aria-live="polite">Register a sample profile to view the example data.</div>
+                </section>
+            </div>
+        </div>
+        <footer>
+            The project uses in-memory demo data; registrations are not saved and may reset when the service restarts.<br>
+            <a href="https://github.com/alphaxt/medical-ai-classical">View the source code on GitHub</a>
+        </footer>
+    </main>
+
+    <script>
+        const patientForm = document.getElementById('patient-form');
+        const patientMessage = document.getElementById('patient-message');
+        const metricsBox = document.getElementById('metrics');
+        const diagnosisBox = document.getElementById('diagnosis-result');
+        const guidanceBox = document.getElementById('guidance-result');
+        const registerButton = document.getElementById('register-button');
+        const diagnoseButton = document.getElementById('diagnose-button');
+        const guidanceButton = document.getElementById('guidance-button');
+        const apiState = document.getElementById('api-state');
+        let currentPatientId = null;
+
+        function splitList(value) {
+            return value.split(',').map(item => item.trim()).filter(Boolean);
+        }
+
+        function showMessage(element, message, isError) {
+            element.textContent = message;
+            element.className = `message ${isError ? 'error' : 'success'}`;
+        }
+
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+            return result;
+        }
+
+        function metricCard(label, value) {
+            const card = document.createElement('div');
+            card.className = 'metric';
+            const strong = document.createElement('strong');
+            strong.textContent = value;
+            const caption = document.createElement('span');
+            caption.textContent = label;
+            card.append(strong, caption);
+            return card;
+        }
+
+        patientForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            registerButton.disabled = true;
+            currentPatientId = null;
+            diagnoseButton.disabled = true;
+            guidanceButton.disabled = true;
+            metricsBox.replaceChildren();
+            showMessage(patientMessage, 'Registering sample profile…', false);
+            const values = new FormData(patientForm);
+            const payload = {
+                id: `sample-${Date.now()}`,
+                name: values.get('name'),
+                age: Number(values.get('age')),
+                gender: values.get('gender'),
+                weight_kg: Number(values.get('weight_kg')),
+                height_m: Number(values.get('height_m')),
+                systolic_bp: Number(values.get('systolic_bp')),
+                diastolic_bp: Number(values.get('diastolic_bp')),
+                temp_c: Number(values.get('temp_c')),
+                cholesterol: Number(values.get('cholesterol')),
+                symptoms: splitList(values.get('symptoms')),
+                medical_history: splitList(values.get('medical_history') || ''),
+                allergies: splitList(values.get('allergies') || '')
+            };
+            try {
+                const result = await postJson('/api/patient/register', payload);
+                currentPatientId = result.patient_id;
+                diagnoseButton.disabled = false;
+                guidanceButton.disabled = false;
+                showMessage(patientMessage, result.message, false);
+                metricsBox.append(
+                    metricCard('BMI', Number(result.metrics.bmi).toFixed(1)),
+                    metricCard('BMI category', result.metrics.bmi_class),
+                    metricCard('Blood pressure', result.metrics.bp_class),
+                    metricCard('Temperature', result.metrics.temp_class),
+                    metricCard('Risk score', Number(result.metrics.risk_score).toFixed(1))
+                );
+                diagnosisBox.textContent = 'Choose a symptom pattern and run a search.';
+                guidanceBox.textContent = 'Choose an example condition to view the demo data.';
+            } catch (error) {
+                showMessage(patientMessage, error.message, true);
+            } finally {
+                registerButton.disabled = false;
+            }
+        });
+
+        diagnoseButton.addEventListener('click', async () => {
+            if (!currentPatientId) return;
+            diagnoseButton.disabled = true;
+            diagnosisBox.textContent = 'Running search…';
+            try {
+                const result = await postJson('/api/diagnose', {
+                    patient_id: currentPatientId,
+                    symptoms: [document.getElementById('pattern').value],
+                    strategy: document.getElementById('strategy').value
+                });
+                diagnosisBox.className = 'result';
+                diagnosisBox.replaceChildren();
+                const title = document.createElement('h3');
+                title.textContent = result.diagnosis.replaceAll('_', ' ');
+                const summary = document.createElement('p');
+                summary.textContent = `${result.algorithm} · ${(result.confidence * 100).toFixed(0)}% demo confidence · ${result.nodes_expanded} nodes expanded`;
+                const path = document.createElement('p');
+                path.textContent = `Path: ${result.diagnostic_path.join(' → ') || 'No path found'}`;
+                const reasoning = document.createElement('p');
+                reasoning.textContent = result.reasoning;
+                diagnosisBox.append(title, summary, path, reasoning);
+            } catch (error) {
+                diagnosisBox.className = 'message error';
+                diagnosisBox.textContent = error.message;
+            } finally {
+                diagnoseButton.disabled = false;
+            }
+        });
+
+        guidanceButton.addEventListener('click', async () => {
+            if (!currentPatientId) return;
+            guidanceButton.disabled = true;
+            guidanceBox.textContent = 'Loading example guidance…';
+            try {
+                const result = await postJson('/api/treatment', {
+                    patient_id: currentPatientId,
+                    diagnosis: document.getElementById('condition').value
+                });
+                guidanceBox.className = 'result';
+                guidanceBox.replaceChildren();
+                const title = document.createElement('h3');
+                title.textContent = result.diagnosis.replaceAll('_', ' ');
+                const followUp = document.createElement('p');
+                followUp.textContent = `Follow-up example: ${result.follow_up}`;
+                const list = document.createElement('ul');
+                result.recommended_treatments.forEach(treatment => {
+                    const item = document.createElement('li');
+                    item.textContent = `${treatment.name}: ${treatment.medication} — ${treatment.dosage}, ${treatment.frequency}, ${treatment.duration}`;
+                    list.append(item);
+                });
+                if (!result.recommended_treatments.length) {
+                    const item = document.createElement('li');
+                    item.textContent = 'No example treatments are available for this condition.';
+                    list.append(item);
+                }
+                guidanceBox.append(title, followUp, list);
+            } catch (error) {
+                guidanceBox.className = 'message error';
+                guidanceBox.textContent = error.message;
+            } finally {
+                guidanceButton.disabled = false;
+            }
+        });
+
+        fetch('/api/health')
+            .then(response => {
+                if (!response.ok) throw new Error('Application unavailable');
+                return response.json();
+            })
+            .then(() => {
+                apiState.textContent = 'Application online';
+                apiState.classList.add('online');
+            })
+            .catch(() => { apiState.textContent = 'Application unavailable'; });
+    </script>
+</body>
+</html>

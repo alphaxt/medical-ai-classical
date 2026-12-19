@@ -1,7 +1,5 @@
-"""
-WSGI entry point for Railway deployment
-"""
-from app import app
+"""WSGI entry point for production deployment."""
+from src.app import app
 
 if __name__ == "__main__":
     app.run()

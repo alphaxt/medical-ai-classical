@@ -2,5 +2,5 @@
 builder = "nixpacks"
 
 [deploy]
-startCommand = "cd / && python /app/server.py"
+startCommand = "gunicorn wsgi:app --bind 0.0.0.0:$PORT"
 
