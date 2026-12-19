@@ -1,6 +1,11 @@
 # Classical Medical Diagnosis & Clinical Decision Support AI System
 
 A modular, from-scratch implementation of classical artificial intelligence algorithms for medical diagnosis and clinical decision support.
+
+**Live project page:** [https://alphaxt.github.io/medical-ai-classical/](https://alphaxt.github.io/medical-ai-classical/)
+
+GitHub Pages hosts the static project page only. It does not run the Python or Flask API.
+
 ## 🎯 Algorithms Implemented
 
 **Search**: BFS, DLS, UCS, IDS, Greedy, Best-First, A*, IDA*, Hill Climbing (5 variants)  
