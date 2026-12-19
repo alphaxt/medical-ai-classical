@@ -1,6 +1,10 @@
 # Classical Medical AI System - Python Dependencies
 # Python 3.8+
 
+# Web Framework (for Railway deployment)
+flask>=2.0.0
+gunicorn>=20.1.0
+
 # Core Jupyter & IPython
 jupyter>=1.0.0
 jupyterlab>=3.0.0
