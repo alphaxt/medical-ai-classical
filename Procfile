@@ -1,1 +1,1 @@
-web: cd src && gunicorn -w 4 -b 0.0.0.0:$PORT app:app
+web: gunicorn --pythonpath src -w 2 -b 0.0.0.0:$PORT app:app

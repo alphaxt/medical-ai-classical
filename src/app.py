@@ -3,13 +3,26 @@ Flask Web Application for Medical Diagnosis AI System
 Wraps the diagnostic engine for web deployment
 """
 
+import sys
+import os
+
+# Add src to path for imports
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from flask import Flask, jsonify, request
 from engine import DiagnosticEngine, PatientProfile, SearchStrategy
 from clinical_support import ClinicalDecisionSupport, RiskAssessment
 
 app = Flask(__name__)
-engine = DiagnosticEngine()
-cdss = ClinicalDecisionSupport()
+
+# Initialize systems
+try:
+    engine = DiagnosticEngine()
+    cdss = ClinicalDecisionSupport()
+except Exception as e:
+    print(f"Warning: Could not initialize engine: {e}")
+    engine = None
+    cdss = None
 
 
 @app.route('/', methods=['GET'])
@@ -44,6 +57,9 @@ def status():
 def register_patient():
     """Register a new patient."""
     try:
+        if not engine:
+            return jsonify({"error": "Engine not initialized"}), 500
+            
         data = request.get_json()
         
         # Validate required fields
@@ -103,6 +119,9 @@ def register_patient():
 def diagnose():
     """Get diagnosis for a patient."""
     try:
+        if not engine:
+            return jsonify({"error": "Engine not initialized"}), 500
+            
         data = request.get_json()
         
         if 'patient_id' not in data:
@@ -156,6 +175,9 @@ def diagnose():
 def treatment_recommendations():
     """Get treatment recommendations for a patient."""
     try:
+        if not engine:
+            return jsonify({"error": "Engine not initialized"}), 500
+            
         data = request.get_json()
         
         if 'patient_id' not in data:
